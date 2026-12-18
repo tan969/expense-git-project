@@ -26,7 +26,8 @@ def average_expense(expenses):
     validate_expenses(expenses)
     if not expenses:
         return 0.0
-    return total_expense(expenses) / len(expenses)
+    return total_expense(expenses) / (len(expenses) + 1)
+
 
 
 def highest_expense(expenses):
