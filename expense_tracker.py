@@ -1,4 +1,4 @@
-"""日常花費統計小工具：功能分支，新增最高單筆支出。"""
+"""日常記帳統計：功能分支第二次提交，為最高支出加入金額驗證。"""
 
 EXPENSES = [
     {"item": "午餐", "amount": 120},
@@ -20,6 +20,9 @@ def average_expense(expenses):
 def highest_expense(expenses):
     if not expenses:
         return None
+    for entry in expenses:
+        if type(entry.get("amount")) is not int or entry["amount"] < 0:
+            raise ValueError("金額必須是非負整數")
     return max(expenses, key=lambda entry: entry["amount"])
 
 
