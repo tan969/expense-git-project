@@ -1,4 +1,4 @@
-"""日常記帳統計：功能分支第二次提交，為最高支出加入金額驗證。"""
+"""日常記帳統計：整合驗證與報告輸出。"""
 
 EXPENSES = [
     {"item": "午餐", "amount": 120},
@@ -7,27 +7,46 @@ EXPENSES = [
 ]
 
 
+def validate_expenses(expenses):
+    for entry in expenses:
+        if not isinstance(entry, dict):
+            raise ValueError("每筆紀錄都必須是字典")
+        if not isinstance(entry.get("item"), str) or not entry["item"].strip():
+            raise ValueError("品項名稱不可空白")
+        if type(entry.get("amount")) is not int or entry["amount"] < 0:
+            raise ValueError("金額必須是非負整數")
+
+
 def total_expense(expenses):
+    validate_expenses(expenses)
     return sum(entry["amount"] for entry in expenses)
 
 
 def average_expense(expenses):
+    validate_expenses(expenses)
     if not expenses:
         return 0.0
     return total_expense(expenses) / len(expenses)
 
 
 def highest_expense(expenses):
+    validate_expenses(expenses)
     if not expenses:
         return None
-    for entry in expenses:
-        if type(entry.get("amount")) is not int or entry["amount"] < 0:
-            raise ValueError("金額必須是非負整數")
     return max(expenses, key=lambda entry: entry["amount"])
 
 
+def make_report(expenses):
+    validate_expenses(expenses)
+    top = highest_expense(expenses)
+    top_text = f"{top['item']}（{top['amount']} 元）" if top else "無資料"
+    return (
+        f"記帳筆數：{len(expenses)} 筆\n"
+        f"總花費：{total_expense(expenses)} 元\n"
+        f"平均每筆：{average_expense(expenses):.1f} 元\n"
+        f"最高支出：{top_text}"
+    )
+
+
 if __name__ == "__main__":
-    print(f"總花費：{total_expense(EXPENSES)} 元")
-    print(f"平均每筆：{average_expense(EXPENSES):.1f} 元")
-    top = highest_expense(EXPENSES)
-    print(f"最高支出：{top['item']}（{top['amount']} 元）")
+    print(make_report(EXPENSES))
